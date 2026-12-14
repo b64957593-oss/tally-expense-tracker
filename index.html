@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tally: expense tracker</title>
+  <meta name="description" content="A private expense tracker that shows whether you are on pace for your monthly budget.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233b4cca'/%3E%3Cpath d='M9 22 15 15l4 4 5-8' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+  <a class="skip" href="#transactions">Skip to transactions</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <h1 class="brand">Tally</h1>
+      <div class="filters" role="group" aria-label="What to show">
+        <div class="month-switch">
+          <button type="button" class="icon-btn" id="prev-month" aria-label="Previous month">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg>
+          </button>
+          <span id="month-label" class="month-label" aria-live="polite"></span>
+          <button type="button" class="icon-btn" id="next-month" aria-label="Next month">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg>
+          </button>
+        </div>
+        <label class="sr-only" for="category-filter">Category</label>
+        <select id="category-filter"></select>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn ghost" id="open-settings">Budget and data</button>
+        <button type="button" class="btn primary" id="open-add">Add expense</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="summary" aria-label="Month summary">
+      <div class="hero">
+        <p class="tile-label" id="hero-label">Spent this month</p>
+        <p class="hero-value" id="hero-value"></p>
+        <div class="meter" id="meter" role="img"><span class="meter-fill" id="meter-fill"></span></div>
+        <p class="hero-note" id="hero-note"></p>
+      </div>
+      <div class="tile">
+        <p class="tile-label" id="tile2-label">Budget left</p>
+        <p class="tile-value" id="tile2-value"></p>
+        <p class="tile-note" id="tile2-note"></p>
+      </div>
+      <div class="tile">
+        <p class="tile-label">Daily average</p>
+        <p class="tile-value" id="tile3-value"></p>
+        <p class="tile-note" id="tile3-note"></p>
+      </div>
+    </section>
+
+    <section class="charts">
+      <figure class="card chart-card pace-card">
+        <figcaption>
+          <h2 id="pace-title">Pace against budget</h2>
+          <p class="sub" id="pace-sub">Running total for the month. The dashed line is an even spend that lands exactly on budget.</p>
+        </figcaption>
+        <div class="chart" id="pace-chart"></div>
+        <details class="data-view"><summary>Show data as a table</summary><div id="pace-table"></div></details>
+      </figure>
+
+      <figure class="card chart-card">
+        <figcaption>
+          <h2>Where it went</h2>
+          <p class="sub">Select a bar to filter by that category.</p>
+        </figcaption>
+        <div class="chart" id="category-chart"></div>
+        <details class="data-view"><summary>Show data as a table</summary><div id="category-table"></div></details>
+      </figure>
+
+      <figure class="card chart-card wide">
+        <figcaption>
+          <h2>Last six months</h2>
+          <p class="sub">Select a month to open it.</p>
+        </figcaption>
+        <div class="chart" id="month-chart"></div>
+        <details class="data-view"><summary>Show data as a table</summary><div id="month-table"></div></details>
+      </figure>
+    </section>
+
+    <section class="card" id="transactions" aria-labelledby="tx-title" tabindex="-1">
+      <div class="section-head">
+        <h2 id="tx-title">Transactions</h2>
+        <p class="sub" id="tx-count"></p>
+      </div>
+      <div class="table-wrap">
+        <table class="tx-table">
+          <thead>
+            <tr><th scope="col">Date</th><th scope="col">Note</th><th scope="col">Category</th>
+              <th scope="col" class="num">Amount</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
+          </thead>
+          <tbody id="tx-body"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="empty" hidden>
+        <p class="empty-title">Nothing recorded for this month</p>
+        <p>Add an expense, or load six months of sample data to see how Tally works.</p>
+        <div class="empty-actions">
+          <button type="button" class="btn primary" id="empty-add">Add expense</button>
+          <button type="button" class="btn ghost" id="empty-sample">Load sample data</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      Your data stays in this browser (local storage). Nothing is sent anywhere.
+    </footer>
+  </main>
+
+  <dialog id="expense-dialog" aria-labelledby="expense-title">
+    <form id="expense-form" method="dialog" novalidate>
+      <h2 id="expense-title">Add expense</h2>
+      <div class="field">
+        <label for="f-amount">Amount</label>
+        <input id="f-amount" name="amount" inputmode="decimal" autocomplete="off" required>
+        <p class="error" id="e-amount"></p>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="f-date">Date</label>
+          <input id="f-date" name="date" type="date" required>
+          <p class="error" id="e-date"></p>
+        </div>
+        <div class="field">
+          <label for="f-category">Category</label>
+          <select id="f-category" name="category"></select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-note">Note <span class="optional">(optional)</span></label>
+        <input id="f-note" name="note" maxlength="120" autocomplete="off">
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn ghost" data-close>Cancel</button>
+        <button type="submit" class="btn primary" id="expense-submit">Add expense</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <form id="settings-form" method="dialog" novalidate>
+      <h2 id="settings-title">Budget and data</h2>
+      <div class="field-row">
+        <div class="field">
+          <label for="s-budget">Monthly budget</label>
+          <input id="s-budget" name="budget" inputmode="decimal" autocomplete="off">
+          <p class="error" id="e-budget"></p>
+        </div>
+        <div class="field">
+          <label for="s-currency">Currency</label>
+          <select id="s-currency" name="currency">
+            <option value="INR">Indian rupee (₹)</option>
+            <option value="USD">US dollar ($)</option>
+            <option value="EUR">Euro (€)</option>
+            <option value="GBP">British pound (£)</option>
+          </select>
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn ghost" data-close>Cancel</button>
+        <button type="submit" class="btn primary">Save</button>
+      </div>
+
+      <div class="data-tools">
+        <h3>Your data</h3>
+        <p class="sub">Export a CSV backup, or import one with date, amount, category and note columns.</p>
+        <div class="tool-row">
+          <button type="button" class="btn ghost" id="export-csv">Export CSV</button>
+          <label class="btn ghost file-btn">Import CSV<input type="file" id="import-csv" accept=".csv,text/csv"></label>
+          <button type="button" class="btn ghost" id="load-sample">Load sample data</button>
+          <button type="button" class="btn danger" id="clear-all">Delete everything</button>
+        </div>
+        <p class="status-msg" id="data-msg" role="status"></p>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+  <div class="toast" id="toast" role="status" hidden>
+    <span id="toast-text"></span>
+    <button type="button" class="link-btn" id="toast-undo">Undo</button>
+  </div>
+
+  <script src="src/lib.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>

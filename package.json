@@ -1,0 +1,11 @@
+{
+  "name": "tally-expense-tracker",
+  "version": "1.0.0",
+  "description": "A private, offline expense tracker with budget pacing and charts. No build step, no dependencies.",
+  "private": true,
+  "scripts": {
+    "start": "python -m http.server 5173",
+    "test": "node --test \"test/**/*.test.cjs\""
+  },
+  "license": "MIT"
+}
