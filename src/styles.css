@@ -124,7 +124,9 @@ main { padding-top: 28px; padding-bottom: 48px; }
 .hero-note .flag svg { width: 16px; height: 16px; fill: currentColor; flex: none; }
 
 .meter { height: 8px; border-radius: 999px; background: var(--accent-soft); overflow: hidden; }
-.meter-fill { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--series); transition: width 400ms ease; }
+.meter-fill { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--series); }
+.meter.ready .meter-fill { transition: width 400ms ease; }
+@media (prefers-reduced-motion: reduce) { .meter.ready .meter-fill { transition: none; } }
 .meter.over .meter-fill { background: var(--critical); }
 .meter.none { display: none; }
 

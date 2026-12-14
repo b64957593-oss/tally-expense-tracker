@@ -651,6 +651,15 @@
     if (ev.key === STORE_KEY) { data = load(); fmtCache = {}; render(); }
   });
 
+  // Demo link: index.html#sample fills an empty tracker with sample data.
+  if (location.hash === '#sample' && !data.expenses.length) {
+    data.expenses = L.sampleExpenses(today, newId);
+    if (!data.budget) data.budget = 5000000;
+    save();
+  }
+
   fillCategorySelects();
   render();
+  // Animate the meter only on later changes, never on first paint.
+  requestAnimationFrame(function () { $('meter').classList.add('ready'); });
 })();

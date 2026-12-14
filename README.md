@@ -4,6 +4,8 @@ A private expense tracker that answers one question: **am I on pace for my budge
 month?** It runs entirely in the browser, with no build step, no dependencies and no
 server. Your data stays in local storage.
 
+![Tally with six months of sample data: spending so far, a pace chart against the budget line, spending by category and the last six months](docs/screenshot.png)
+
 ## What it does
 
 - **Pace chart:** your running total for the month against a dashed budget-pace line (an
@@ -28,7 +30,8 @@ python -m http.server 5173     # then visit http://localhost:5173
 ```
 
 It also works as a GitHub Pages site. Turn on Pages for the repository's main branch and
-it's live.
+it's live. Add `#sample` to the address (`index.html#sample`) to open an empty tracker
+with six months of sample data, which works well as a demo link.
 
 ## Tests
 
