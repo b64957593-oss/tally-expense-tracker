@@ -65,3 +65,7 @@ src/app.js        rendering, charts, interactions, storage
 src/styles.css    theme tokens and layout
 test/lib.test.cjs unit tests
 ```
+
+## Author
+
+Made by [b64957593-oss](https://github.com/b64957593-oss).
